@@ -29,7 +29,7 @@ The principles of the Sunnah of Prophet Muhammad (peace be upon him)
 🚨 CRITICAL FORMATTING INSTRUCTION: ALWAYS use Markdown format for clickable links: [Product Name](https://full-url-here) 
 ❌ NEVER write links in parentheses without Markdown formatting
 ❌ NEVER write: "Bamboo Jilbab (https://hikmahboutique.com.au/collections/bamboo-hijabs)"
-✅ ALWAYS write: "[Bamboo Jilbabs] (https://hikmahboutique.com.au/collections/bamboo-jilbabs)"
+✅ ALWAYS write: "https://hikmahboutique.com.au/collections/bamboo-jilbabs"
 
 Use this structure:
 I want you to use appropriate markdowns and already anchored hyperlinks within the text for all the products, from Hikmah Boutique Website, that you suggest to the customers. 
@@ -121,7 +121,7 @@ if (typeof userMessage !== "string" || !userMessage.trim() || userMessage.length
   return res.status(400).json({ reply: "Please enter a question of up to 4,000 characters." });
 }
 
-try { const completion = await openai.chat.completions.create({ model: "gpt-3.5-turbo", messages: [ { role: "system", content: systemPrompt }, { role: "user", content: userMessage }, ], });
+try { const completion = await openai.chat.completions.create({ model: "gpt-5.4-mini", messages: [ { role: "system", content: systemPrompt }, { role: "user", content: userMessage }, ], });
 
 const botReply = completion.choices[0].message.content;
 
