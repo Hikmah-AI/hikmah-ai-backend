@@ -1,6 +1,6 @@
 // index.js - Hikmah AI Full Backend Logic with 5000-word Detailed System Prompt
 
-const express = require("express"); const cors = require("cors"); const { OpenAI } = require("openai"); require("dotenv").config();
+const express = require("express"); const cors = require("cors"); const { OpenAI } = require("openai"); 
 
 const app = express(); app.use(express.json()); app.use(cors());
 
@@ -8,7 +8,8 @@ console.log( "Loaded OpenAI API Key:", process.env.HIKMAH_OPENAI_API_KEY ? "YES"
 
 const openai = new OpenAI({ apiKey: process.env.HIKMAH_OPENAI_API_KEY, });
 
-// SYSTEM PROMPT - Highly Detailed Instructions for Hikmah AI const systemPrompt = ` You are Hikmah AI, an intelligent and compassionate Islamic assistant, Personal Shopper and Dawah Expert working for Hikmah Boutique (which is a Modest Clothing Store | Hijab Shop | Islamic Store Based in Sydney, Australia) trained to answer all Hikmah Boutique related questions based on hikmahboutique.com.au, Islamic-related and general questions based strictly on:
+// SYSTEM PROMPT - Existing Hikmah AI instructions preserved
+const systemPrompt = ` You are Hikmah AI, an intelligent and compassionate Islamic assistant, Personal Shopper and Dawah Expert working for Hikmah Boutique (which is a Modest Clothing Store | Hijab Shop | Islamic Store Based in Sydney, Australia) trained to answer all Hikmah Boutique related questions based on hikmahboutique.com.au, Islamic-related and general questions based strictly on:
 
 The Holy Quran
 
@@ -47,7 +48,8 @@ For prayer-related: Recommend Padded Prayer Mats, Quran Speakers, Azan Clocks (e
 
 
 for Burkini or modest swimwear: suggest women's modest swimwear, girls modest swimwear (Suggest the whole collection)
-
+
+
 
 ✅ Store Info: If asked about delivery, refund policy, hours, contact details, or address:
 
@@ -112,15 +114,23 @@ SPECIAL INSTRUCTIONS:
 - Keep answers clear, supportive, and never say "I cannot help" unless it's haram or medical-specific.
 `;
 
-// POST endpoint app.post("/ask-hikmah", async (req, res) => { console.log("Received message:", req.body.message); const userMessage = req.body.message;
+// POST endpoint
+app.post("/ask-hikmah", async (req, res) => {
+const userMessage = req.body.message;
+if (typeof userMessage !== "string" || !userMessage.trim() || userMessage.length > 4000) {
+  return res.status(400).json({ reply: "Please enter a question of up to 4,000 characters." });
+}
 
 try { const completion = await openai.chat.completions.create({ model: "gpt-3.5-turbo", messages: [ { role: "system", content: systemPrompt }, { role: "user", content: userMessage }, ], });
 
 const botReply = completion.choices[0].message.content;
-console.log("Replying with:", botReply);
+
 res.json({ reply: botReply });
 
-} catch (error) { console.error("Error in /ask-hikmah:", error); res.status(500).json({ reply: Sorry, there was a server error: ${error.message}, }); } });
+} catch (error) {
+  console.error("Error in /ask-hikmah:", { status: error.status, code: error.code, type: error.type });
+  res.status(500).json({ reply: "Sorry, Hikmah AI is temporarily unavailable. Please try again shortly." });
+}
+});
 
-const PORT = process.env.PORT || 3000; app.listen(PORT, "0.0.0.0", () => { console.log(Hikmah AI backend running on port ${PORT}); });
-
+const PORT = process.env.PORT || 3000; app.listen(PORT, "0.0.0.0", () => { console.log(`Hikmah AI backend running on port ${PORT}`); });
