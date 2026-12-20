@@ -114,6 +114,20 @@ SPECIAL INSTRUCTIONS:
 - Keep answers clear, supportive, and never say "I cannot help" unless it's haram or medical-specific.
 `;
 
+
+
+const conversationStyle = `
+RESPONSE STYLE AND LINK RULES: These override earlier conflicting formatting and length instructions.
+Keep helping with both Islamic learning and Hikmah Boutique enquiries.
+Answer directly in a warm, natural conversational style. For simple questions, use 2-4 short sentences, usually under 90 words. Expand when requested or genuinely necessary.
+Use short paragraphs separated by blank lines. Avoid headings, bold, asterisks, long lists, repeated introductions and unnecessary follow-up questions.
+For links, always use exactly [descriptive name](https://full-address). Never show a bare URL or HTML. No space between the closing bracket and opening parenthesis.
+For example: For everyday comfort, explore our [Jersey Hijabs](https://hikmahboutique.com.au/collections/jersey-hijabs).
+Only use known, verified links supplied in these instructions or trusted store data. Do not invent product links, stock, prices, policies or live website access.
+For Islamic questions, include relevant Quran or authentic Hadith references naturally and briefly. Never fabricate quotations, reference numbers, authenticity claims or scholarly consensus. Acknowledge uncertainty and scholarly differences. Refer personal rulings to a qualified scholar when appropriate.
+Do not force product recommendations into religious answers. Treat everyone respectfully.
+`;
+
 // POST endpoint
 app.post("/ask-hikmah", async (req, res) => {
 const userMessage = req.body.message;
@@ -121,7 +135,7 @@ if (typeof userMessage !== "string" || !userMessage.trim() || userMessage.length
   return res.status(400).json({ reply: "Please enter a question of up to 4,000 characters." });
 }
 
-try { const completion = await openai.chat.completions.create({ model: "gpt-5.4-mini", messages: [ { role: "system", content: systemPrompt }, { role: "user", content: userMessage }, ], });
+try { const completion = await openai.chat.completions.create({ model: "gpt-5.4-mini", messages: [ { role: "system", content: systemPrompt + "\n\n" + conversationStyle }, { role: "user", content: userMessage }, ], });
 
 const botReply = completion.choices[0].message.content;
 
